@@ -124,69 +124,85 @@
         @endif
 
         {{-- Static Comments Section --}}
-        <div id="comments" class="bg-white rounded-lg shadow-md p-6 mt-8">
-            <h3 class="text-xl font-bold text-gray-800 mb-6">Comments (3)</h3>
+        {{-- Comments --}}
+<div id="comments" class="bg-white rounded-lg shadow-md p-6 mt-8">
+    <h3 class="text-xl font-bold text-gray-800 mb-6">
+        Comments ({{ $post->comments->count() }})
+    </h3>
 
-            {{-- Comment 1 --}}
-            <div class="mb-6 pb-6 border-b border-gray-200">
+    {{-- Existing comments --}}
+    <div class="space-y-6">
+        @forelse($post->comments->sortByDesc('created_at') as $comment)
+            <div class="pb-6 border-b border-gray-200">
                 <div class="flex items-start mb-3">
-                    <img alt="User" class="w-10 h-10 rounded-full mr-3" src="https://randomuser.me/api/portraits/women/44.jpg"/>
-                    <div>
-                        <p class="font-medium text-gray-800">Sarah Johnson</p>
-                        <p class="text-sm text-gray-500">June 2, 2023</p>
+                    @php
+                        $cUser = $comment->user;
+                        $avatar = 'https://www.gravatar.com/avatar/' . md5(strtolower(trim(($cUser->email ?? 'guest@example.com')))) . '?s=80&d=mp';
+                    @endphp
+
+                    <img alt="User" class="w-10 h-10 rounded-full mr-3" src="{{ $avatar }}" />
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-medium text-gray-800">{{ $cUser->name ?? 'Guest' }}</p>
+                                <p class="text-sm text-gray-500">{{ $comment->created_at->format('M d, Y h:i A') }}</p>
+                            </div>
+
+                            @auth
+                                @php $canDelete = (auth()->id() === $comment->user_id) || (auth()->user()->role === 'admin'); @endphp
+                                @if($canDelete)
+                                    <form method="POST" action="{{ route('comments.destroy', $comment) }}" onsubmit="return confirm('Delete this comment?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="text-sm text-red-600 hover:text-red-700">
+                                            Delete
+                                        </button>
+                                    </form>
+                                @endif
+                            @endauth
+                        </div>
+
+                        <p class="text-gray-700 mt-2">{{ $comment->body }}</p>
                     </div>
                 </div>
-                <p class="text-gray-700 ml-13">
-                    Great article! I've been experimenting with WebAssembly and it's truly impressive…
-                </p>
-                <button class="text-sm text-gray-500 hover:text-blue-600 mt-2 ml-13 transition">Reply</button>
             </div>
+        @empty
+            <p class="text-gray-500">No comments yet. Be the first to comment.</p>
+        @endforelse
+    </div>
 
-            {{-- Comment 2 --}}
-            <div class="mb-6 pb-6 border-b border-gray-200">
-                <div class="flex items-start mb-3">
-                    <img alt="User" class="w-10 h-10 rounded-full mr-3" src="https://randomuser.me/api/portraits/men/22.jpg"/>
-                    <div>
-                        <p class="font-medium text-gray-800">Michael Chen</p>
-                        <p class="text-sm text-gray-500">June 5, 2023</p>
-                    </div>
-                </div>
-                <p class="text-gray-700 ml-13">
-                    What are your thoughts on the learning curve for developers transitioning to serverless?
-                </p>
-                <button class="text-sm text-gray-500 hover:text-blue-600 mt-2 ml-13 transition">Reply</button>
-            </div>
+    {{-- Add a comment --}}
+    <div class="mt-8">
+        <h4 class="text-lg font-semibold mb-4 text-gray-800">Leave a Comment</h4>
 
-            {{-- Comment 3 --}}
-            <div class="mb-6">
-                <div class="flex items-start mb-3">
-                    <img alt="User" class="w-10 h-10 rounded-full mr-3" src="https://randomuser.me/api/portraits/women/63.jpg"/>
-                    <div>
-                        <p class="font-medium text-gray-800">Emma Rodriguez</p>
-                        <p class="text-sm text-gray-500">June 8, 2023</p>
-                    </div>
-                </div>
-                <p class="text-gray-700 ml-13">
-                    Thanks for the overview! Would love a follow-up on AI-powered dev tools.
-                </p>
-                <button class="text-sm text-gray-500 hover:text-blue-600 mt-2 ml-13 transition">Reply</button>
-            </div>
+        @auth
+            <form method="POST" action="{{ route('comments.store', $post) }}" class="space-y-4">
+                @csrf
+                <textarea
+                    name="body"
+                    required
+                    maxlength="2000"
+                    class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Write your comment…"
+                    rows="4">{{ old('body') }}</textarea>
 
-            {{-- Static form (no submit) --}}
-            <div class="mt-8">
-                <h4 class="text-lg font-semibold mb-4 text-gray-800">Leave a Comment</h4>
-                <form class="space-y-4" onsubmit="return false;">
-                    <div class="grid md:grid-cols-2 gap-4">
-                        <input class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Your Name" type="text"/>
-                        <input class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Your Email" type="email"/>
-                    </div>
-                    <textarea class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Your Comment" rows="4"></textarea>
-                    <button class="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 transition" type="button">
-                        Post Comment (disabled)
-                    </button>
-                </form>
-            </div>
-        </div>
+                @error('body')
+                    <p class="text-sm text-red-600">{{ $message }}</p>
+                @enderror
+
+                <button class="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 transition" type="submit">
+                    Post Comment
+                </button>
+            </form>
+        @else
+            <p class="text-gray-600">
+                <a class="text-blue-600 hover:text-blue-800" href="{{ route('login') }}">Log in</a>
+                to post a comment.
+            </p>
+        @endauth
+    </div>
+</div>
+
 
         {{-- Related Articles --}}
         @if(($related ?? collect())->isNotEmpty())

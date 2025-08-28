@@ -12,7 +12,11 @@ class PostController extends Controller
 {
     public function index()
     {
-        $posts = Post::with('category')->latest()->paginate(10);
+        $query = Post::with('category');
+        if (auth()->check() && auth()->user()->role === 'creator') {
+            $query->where('user_id', auth()->id());
+        }
+        $posts = $query->latest()->paginate(10);
         return view('admin.posts.index', compact('posts'));
     }
 
@@ -24,8 +28,10 @@ class PostController extends Controller
 
     public function store(PostStoreRequest $request)
     {
-        Post::create($request->validated());
-        return redirect()->route('posts.index')->with('success','Post created.');
+        $data = $request->validated();
+        if (auth()->check()) { $data['user_id'] = auth()->id(); }
+        Post::create($data);
+        return redirect()->route('admin.posts.index')->with('success','Post created.');
     }
 
     public function edit(Post $post)
@@ -36,6 +42,9 @@ class PostController extends Controller
 
     public function update(PostUpdateRequest $request, Post $post)
     {
+        if (auth()->user()->role === 'creator' && $post->user_id !== auth()->id()) {
+            abort(403, 'You can only update your own posts.');
+        }
         $post->update($request->validated());
         return redirect()->route('posts.index')->with('success','Post updated.');
     }

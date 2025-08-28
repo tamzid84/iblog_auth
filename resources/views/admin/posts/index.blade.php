@@ -3,7 +3,7 @@
 @section('content')
 <div class="flex justify-between mb-4">
     <h1 class="text-xl font-bold">Posts</h1>
-    <a href="{{ route('posts.create') }}" class="bg-blue-600 text-white px-4 py-2 rounded">Create Post</a>
+    <a href="{{ route('admin.posts.create') }}" class="bg-blue-600 text-white px-4 py-2 rounded">Create Post</a>
 </div>
 
 <table class="min-w-full bg-white shadow rounded">
@@ -22,8 +22,8 @@
             <td class="p-3 text-gray-600">{{ $post->category?->name }}</td>
             <td class="p-3 text-gray-600">{{ $post->slug }}</td>
             <td class="p-3">
-                <a href="{{ route('posts.edit',$post) }}" class="text-indigo-600 mr-3">Edit</a>
-                <form action="{{ route('posts.destroy',$post) }}" method="POST" class="inline">
+                <a href="{{ route('admin.posts.edit',$post) }}" class="text-indigo-600 mr-3">Edit</a>
+                <form action="{{ route('admin.posts.destroy',$post) }}" method="POST" class="inline">
                     @csrf @method('DELETE')
                     <button class="text-red-600" onclick="return confirm('Delete?')">Delete</button>
                 </form>

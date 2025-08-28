@@ -8,7 +8,7 @@
             <i class="fas fa-times"></i>
         </button>
     </div>
-    
+
     <div class="flex-grow px-2 py-4 overflow-y-auto">
         <nav class="flex-1 space-y-1">
             <div>
@@ -17,7 +17,7 @@
                     <span>Dashboard</span>
                 </a>
             </div>
-            
+
             <div class="sidebar-dropdown">
                 <button class="sidebar-dropdown-toggle flex items-center w-full px-3 py-3 text-sm font-medium rounded-md text-gray-300 hover:bg-gray-700 hover:text-white">
                     <i class="fas fa-newspaper mr-3"></i>
@@ -25,25 +25,30 @@
                     <i class="fas fa-chevron-down ml-auto text-xs"></i>
                 </button>
                 <div class="sidebar-dropdown-menu hidden pl-2 mt-1 space-y-1">
-                    <a href="{{ route('categories.create') }}" class="flex items-center px-3 py-2 text-sm rounded-md text-gray-300 hover:bg-gray-700 hover:text-white pl-11">
+                    {{-- creator + admin --}}
+                    <a href="{{ route('admin.categories.create') }}" class="flex items-center px-3 py-2 text-sm rounded-md text-gray-300 hover:bg-gray-700 hover:text-white pl-11">
                         <i class="fas fa-pen mr-3 text-xs"></i>
                         <span>Create Category</span>
                     </a>
-                    <a href="{{ route('categories.index') }}" class="flex items-center px-3 py-2 text-sm rounded-md text-gray-300 hover:bg-gray-700 hover:text-white pl-11">
-                        <i class="fas fa-pen mr-3 text-xs"></i>
+                    <a href="{{ route('admin.categories.index') }}" class="flex items-center px-3 py-2 text-sm rounded-md text-gray-300 hover:bg-gray-700 hover:text-white pl-11">
+                        <i class="fas fa-list mr-3 text-xs"></i>
                         <span>Category List</span>
                     </a>
-                    <a href="{{ route('posts.index') }}" class="flex items-center px-3 py-2 text-sm rounded-md text-gray-300 hover:bg-gray-700 hover:text-white pl-11">
+                    <a href="{{ route('admin.posts.index') }}" class="flex items-center px-3 py-2 text-sm rounded-md text-gray-300 hover:bg-gray-700 hover:text-white pl-11">
                         <i class="fas fa-folder mr-3 text-xs"></i>
                         <span>All Posts</span>
                     </a>
-                    <a href="{{ url('/blog') }}" class="flex items-center px-3 py-2 text-sm rounded-md text-gray-300 hover:bg-gray-700 hover:text-white pl-11">
+                    <a href="{{ route('admin.posts.create') }}" class="flex items-center px-3 py-2 text-sm rounded-md text-gray-300 hover:bg-gray-700 hover:text-white pl-11">
+                        <i class="fas fa-plus mr-3 text-xs"></i>
+                        <span>Create Post</span>
+                    </a>
+                    <a href="{{ route('blog.index') }}" class="flex items-center px-3 py-2 text-sm rounded-md text-gray-300 hover:bg-gray-700 hover:text-white pl-11">
                         <i class="fas fa-tags mr-3 text-xs"></i>
                         <span>Blog</span>
                     </a>
                 </div>
             </div>
-            
+
             <div class="sidebar-dropdown">
                 <button class="sidebar-dropdown-toggle flex items-center w-full px-3 py-3 text-sm font-medium rounded-md text-gray-300 hover:bg-gray-700 hover:text-white">
                     <i class="fas fa-chart-line mr-3"></i>
@@ -65,7 +70,7 @@
                     </a>
                 </div>
             </div>
-            
+
             <div>
                 <a href="#" class="flex items-center px-3 py-3 text-sm font-medium rounded-md text-gray-300 hover:bg-gray-700 hover:text-white">
                     <i class="fas fa-comments mr-3"></i>
@@ -78,7 +83,7 @@
                     <span>Bookmarks</span>
                 </a>
             </div>
-            
+
             <div class="sidebar-dropdown">
                 <button class="sidebar-dropdown-toggle flex items-center w-full px-3 py-3 text-sm font-medium rounded-md text-gray-300 hover:bg-gray-700 hover:text-white">
                     <i class="fas fa-cog mr-3"></i>
@@ -86,7 +91,7 @@
                     <i class="fas fa-chevron-down ml-auto text-xs"></i>
                 </button>
                 <div class="sidebar-dropdown-menu hidden pl-2 mt-1 space-y-1">
-                    <a href="#" class="flex items-center px-3 py-2 text-sm rounded-md text-gray-300 hover:bg-gray-700 hover:text-white pl-11">
+                    <a href="{{ route('profile.edit') }}" class="flex items-center px-3 py-2 text-sm rounded-md text-gray-300 hover:bg-gray-700 hover:text-white pl-11">
                         <i class="fas fa-user mr-3 text-xs"></i>
                         <span>Profile</span>
                     </a>
@@ -121,18 +126,24 @@
             </div>
         </nav>
     </div>
-    
+
     <div class="mt-auto px-4 py-4 border-t border-gray-700">
         <div class="flex items-center">
-            <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="User" class="w-10 h-10 rounded-full">
+            {{-- Use the real user if logged in; fallback avatar/name --}}
+            <img src="https://www.gravatar.com/avatar/{{ md5(strtolower(trim(auth()->user()->email ?? 'guest@example.com'))) }}?s=80&d=mp" alt="User" class="w-10 h-10 rounded-full">
             <div class="ml-3">
-                <p class="text-sm font-medium text-white">John Doe</p>
-                <a href="#" class="text-xs font-medium text-gray-400 hover:text-gray-200">View profile</a>
+                <p class="text-sm font-medium text-white">{{ auth()->user()->name ?? 'Guest' }}</p>
+                <a href="{{ route('profile.edit') }}" class="text-xs font-medium text-gray-400 hover:text-gray-200">View profile</a>
             </div>
         </div>
-        <button class="mt-4 w-full flex items-center justify-center px-4 py-2 rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700">
-            <i class="fas fa-sign-out-alt mr-2"></i>
-            Sign out
-        </button>
+
+        {{-- Logout must be POST in your app --}}
+        <form method="POST" action="{{ route('logout') }}" class="mt-4">
+            @csrf
+            <button type="submit" class="w-full flex items-center justify-center px-4 py-2 rounded-md text-sm font-medium text-white bg-blue-600 hover:bg-blue-700">
+                <i class="fas fa-sign-out-alt mr-2"></i>
+                Sign out
+            </button>
+        </form>
     </div>
 </aside>

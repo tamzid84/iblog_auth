@@ -2,7 +2,7 @@
 @section('title','Create Post')
 @section('content')
 <h1 class="text-xl font-bold mb-4">Create New Post</h1>
-<form method="POST" action="{{ route('posts.store') }}" class="space-y-4 max-w-2xl">
+<form method="POST" action="{{ route('admin.posts.store') }}" class="space-y-4 max-w-2xl">
     @csrf
     <x-form.input name="title" label="Title *"/>
     <x-form.input name="slug" label="Slug *"/>

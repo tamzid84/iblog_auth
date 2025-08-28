@@ -12,9 +12,10 @@ class BlogController extends Controller
 
    public function home()
 {
-    $featured = Post::with('category')->latest()->take(3)->get();
+    $featured = Post::with('category')->where('status', 'published')->latest()->take(3)->get();
 
     $posts = Post::with('category')
+        ->where('status', 'published')
         ->latest()
         ->paginate(2);
 
@@ -42,6 +43,7 @@ class BlogController extends Controller
             ->when($sort === 'popular', fn($q2) => $q2->orderByDesc('created_at')) // swap to views when you add that column
             ->when($sort === 'comments', fn($q2) => $q2->orderByDesc('created_at')) // swap to comments_count later
             ->when(!in_array($sort, ['oldest','popular','comments'], true), fn($q2) => $q2->latest())
+            ->where('status', 'published')
             ->paginate(12)
             ->withQueryString();
 
@@ -53,6 +55,7 @@ class BlogController extends Controller
         // “Popular” widget (latest 3 from scope)
         $popular = Post::with('category')
             ->when($category, fn($q2) => $q2->where('category_id', $category->id))
+            ->where('status', 'published')
             ->latest()
             ->take(3)
             ->get();

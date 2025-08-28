@@ -1,133 +1,69 @@
 @extends('layouts.master')
 
 @section('content')
-    <div class="mb-6">
-        <h1 class="text-2xl font-bold text-gray-800">Dashboard Overview</h1>
-        <p class="text-gray-600">Welcome back, John! Here's what's happening with your blog today.</p>
-    </div>
+<div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-800">Admin Dashboard</h1>
+    <p class="text-gray-600">Overview and quick actions.</p>
+</div>
 
-    {{-- Cards --}}
-    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 mb-8">
-        <div class="bg-white overflow-hidden shadow rounded-lg">
-            <div class="px-4 py-5 sm:p-6">
-                <div class="flex items-center">
-                    <div class="flex-shrink-0 bg-blue-500 rounded-md p-3">
-                        <i class="fas fa-newspaper text-white text-xl"></i>
-                    </div>
-                    <div class="ml-5 w-0 flex-1">
-                        <dt class="text-sm font-medium text-gray-500 truncate">Total Articles</dt>
-                        <dd class="flex items-baseline">
-                            <div class="text-2xl font-semibold text-gray-900">42</div>
-                            <div class="ml-2 flex items-baseline text-sm font-semibold text-green-600">
-                                <i class="fas fa-arrow-up text-xs"></i> 12% from last month
-                            </div>
-                        </dd>
-                    </div>
+{{-- Stats --}}
+<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+    <div class="bg-white shadow rounded-lg p-5">
+        <div class="text-sm text-gray-500">Total Posts</div>
+        <div class="text-3xl font-semibold">{{ $stats['posts'] }}</div>
+        <div class="text-xs text-gray-400">Published: {{ $stats['posts_published'] }}</div>
+    </div>
+    <div class="bg-white shadow rounded-lg p-5">
+        <div class="text-sm text-gray-500">Categories</div>
+        <div class="text-3xl font-semibold">{{ $stats['categories'] }}</div>
+    </div>
+    <div class="bg-white shadow rounded-lg p-5">
+        <div class="text-sm text-gray-500">Users</div>
+        <div class="text-3xl font-semibold">{{ $stats['users'] }}</div>
+    </div>
+    <div class="bg-white shadow rounded-lg p-5">
+        <div class="text-sm text-gray-500">Comments</div>
+        <div class="text-3xl font-semibold">{{ $stats['comments'] }}</div>
+    </div>
+</div>
+
+{{-- Quick actions --}}
+<div class="bg-white shadow rounded-lg p-5 mb-8">
+    <h2 class="text-lg font-semibold mb-4">Quick Actions</h2>
+    <div class="flex flex-wrap gap-3">
+        <a href="{{ route('admin.posts.create') }}" class="px-4 py-2 bg-blue-600 text-white rounded">New Post</a>
+        <a href="{{ route('admin.categories.create') }}" class="px-4 py-2 bg-indigo-600 text-white rounded">New Category</a>
+        <a href="{{ route('admin.users.index') }}" class="px-4 py-2 bg-gray-800 text-white rounded">Manage Users</a>
+        <a href="{{ route('admin.posts.index') }}" class="px-4 py-2 bg-emerald-600 text-white rounded">All Posts</a>
+    </div>
+</div>
+
+{{-- Latest posts --}}
+<div class="bg-white shadow rounded-lg p-5">
+    <h2 class="text-lg font-semibold mb-4">Latest Posts</h2>
+    <div class="divide-y">
+        @forelse($latestPosts as $post)
+            <div class="py-3 flex items-center justify-between">
+                <div>
+                    <div class="font-medium">{{ $post->title }}</div>
+                    <div class="text-xs text-gray-500">{{ $post->status }} • {{ optional($post->published_at)->diffForHumans() ?? '—' }}</div>
+                </div>
+                <div class="flex gap-2">
+                    @if($post->status === 'draft')
+                        <form method="POST" action="{{ route('admin.posts.publish', $post) }}">@csrf
+                            <button class="px-3 py-1 bg-emerald-600 text-white rounded">Publish</button>
+                        </form>
+                    @else
+                        <form method="POST" action="{{ route('admin.posts.unpublish', $post) }}">@csrf
+                            <button class="px-3 py-1 bg-yellow-600 text-white rounded">Unpublish</button>
+                        </form>
+                    @endif
+                    <a href="{{ route('admin.posts.edit', $post) }}" class="px-3 py-1 bg-blue-600 text-white rounded">Edit</a>
                 </div>
             </div>
-        </div>
-
-        <div class="bg-white overflow-hidden shadow rounded-lg">
-            <div class="px-4 py-5 sm:p-6">
-                <div class="flex items-center">
-                    <div class="flex-shrink-0 bg-purple-500 rounded-md p-3">
-                        <i class="fas fa-eye text-white text-xl"></i>
-                    </div>
-                    <div class="ml-5 w-0 flex-1">
-                        <dt class="text-sm font-medium text-gray-500 truncate">Total Views</dt>
-                        <dd class="flex items-baseline">
-                            <div class="text-2xl font-semibold text-gray-900">5,248</div>
-                            <div class="ml-2 flex items-baseline text-sm font-semibold text-green-600">
-                                <i class="fas fa-arrow-up text-xs"></i> 24% from last month
-                            </div>
-                        </dd>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="bg-white overflow-hidden shadow rounded-lg">
-            <div class="px-4 py-5 sm:p-6">
-                <div class="flex items-center">
-                    <div class="flex-shrink-0 bg-green-500 rounded-md p-3">
-                        <i class="fas fa-comments text-white text-xl"></i>
-                    </div>
-                    <div class="ml-5 w-0 flex-1">
-                        <dt class="text-sm font-medium text-gray-500 truncate">Comments</dt>
-                        <dd class="flex items-baseline">
-                            <div class="text-2xl font-semibold text-gray-900">128</div>
-                            <div class="ml-2 flex items-baseline text-sm font-semibold text-green-600">
-                                <i class="fas fa-arrow-up text-xs"></i> 8% from last month
-                            </div>
-                        </dd>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="bg-white overflow-hidden shadow rounded-lg">
-            <div class="px-4 py-5 sm:p-6">
-                <div class="flex items-center">
-                    <div class="flex-shrink-0 bg-yellow-500 rounded-md p-3">
-                        <i class="fas fa-thumbs-up text-white text-xl"></i>
-                    </div>
-                    <div class="ml-5 w-0 flex-1">
-                        <dt class="text-sm font-medium text-gray-500 truncate">Likes</dt>
-                        <dd class="flex items-baseline">
-                            <div class="text-2xl font-semibold text-gray-900">842</div>
-                            <div class="ml-2 flex items-baseline text-sm font-semibold text-red-600">
-                                <i class="fas fa-arrow-down text-xs"></i> 3% from last month
-                            </div>
-                        </dd>
-                    </div>
-                </div>
-            </div>
-        </div>
+        @empty
+            <p class="text-gray-500">No posts yet.</p>
+        @endforelse
     </div>
-
-    {{-- Recent + Quick Stats --}}
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-        <div class="lg:col-span-2 bg-white shadow rounded-lg overflow-hidden">
-            <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
-                <h3 class="text-lg font-medium leading-6 text-gray-900">Recent Articles</h3>
-            </div>
-            <div class="divide-y divide-gray-200">
-                {{-- ... keep your three sample items here unchanged ... --}}
-                {{-- You can later loop through real posts --}}
-            </div>
-            <div class="px-4 py-4 sm:px-6 border-t border-gray-200 bg-gray-50 text-right">
-                <a href="#" class="text-sm font-medium text-blue-600 hover:text-blue-500">View all articles</a>
-            </div>
-        </div>
-
-        <div class="bg-white shadow rounded-lg overflow-hidden">
-            <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
-                <h3 class="text-lg font-medium leading-6 text-gray-900">Quick Stats</h3>
-            </div>
-            <div class="px-4 py-5 sm:p-6">
-                {{-- ... keep your Top Categories / Popular Tags / Recent Comments blocks ... --}}
-            </div>
-        </div>
-    </div>
-
-    {{-- Traffic + Performance --}}
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-white shadow rounded-lg overflow-hidden">
-            <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
-                <h3 class="text-lg font-medium leading-6 text-gray-900">Traffic Sources</h3>
-            </div>
-            <div class="px-4 py-5 sm:p-6">
-                {{-- ... placeholder chart ... --}}
-            </div>
-        </div>
-        
-        <div class="bg-white shadow rounded-lg overflow-hidden">
-            <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
-                <h3 class="text-lg font-medium leading-6 text-gray-900">Performance Metrics</h3>
-            </div>
-            <div class="px-4 py-5 sm:p-6">
-                {{-- ... placeholder chart ... --}}
-            </div>
-        </div>
-    </div>
+</div>
 @endsection

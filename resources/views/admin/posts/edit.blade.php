@@ -4,7 +4,7 @@
 @section('content')
 <h1 class="text-xl font-bold mb-4">Edit Post</h1>
 
-<form method="POST" action="{{ route('posts.update', $post) }}" class="space-y-4 max-w-2xl">
+<form method="POST" action="{{ route('admin.posts.update', $post) }}" class="space-y-4 max-w-2xl">
     @csrf
     @method('PUT')
 
